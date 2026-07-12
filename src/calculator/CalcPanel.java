@@ -318,21 +318,27 @@ public class CalcPanel extends JPanel implements ActionListener {
         int i = 0;
         while(i < exp.length()) {
             char c = exp.charAt(i);
+            
+            // if the character is whitespace skip it
             if(Character.isWhitespace(c)) {
                 i++;
                 continue;
             }
+            
+            // if the character is a digit or dp
             if(Character.isDigit(c) || c == '.') {
                 String token = "";
                 while(i < exp.length() && (Character.isDigit(exp.charAt(i)) || exp.charAt(i) == '.')) {
                     token += exp.charAt(i++);
                 }
                 
+                // also add Px 
                 if (i + 1 < exp.length() && exp.charAt(i) == 'P' && exp.charAt(i + 1) == 'x') {
                     token += "Px";
                     i += 2;
                 }
                 tokens.add(token);
+                //read function names
             } else if(Character.isLetter(c) || c == '-' && (i + 1 < exp.length() && Character.isLetter(exp.charAt(i+1)))){
                 String token = "";
                 while(i < exp.length() && (Character.isLetter(exp.charAt(i)) || exp.charAt(i) == '-' || Character.isDigit(exp.charAt(i)))) {
@@ -347,6 +353,12 @@ public class CalcPanel extends JPanel implements ActionListener {
         return tokens;
     }
     
+    /**
+     * uses the shunting yard algorithm
+     * 
+     * @param tokens array list after the string was tokenized
+     * @return 
+     */
     private double evalInfix(ArrayList<String> tokens) {
         Stack<Double> values = new Stack<>();
         Stack<String> ops = new Stack<>();
@@ -368,7 +380,7 @@ public class CalcPanel extends JPanel implements ActionListener {
                 while (!ops.isEmpty() && !ops.peek().equals("(")) {
                     values.push(applyOp(ops.pop(), values));
                 }
-                if (!ops.isEmpty()) ops.pop();
+                if (!ops.isEmpty()) ops.pop(); // pops the left paranthesis
                 
                 if (!ops.isEmpty() && isFunction(ops.peek())) {
                     values.push(applyFunction(ops.pop(), values.pop()));
@@ -441,7 +453,6 @@ public class CalcPanel extends JPanel implements ActionListener {
     
     private double applyOp(String op, Stack<Double> values) {
         if(values.size() < 2) {
-            ansArea.setText("'Error");
             throw new RuntimeException("Malformed expression");
         }
         double b = values.pop();
@@ -452,7 +463,6 @@ public class CalcPanel extends JPanel implements ActionListener {
             case "*": return a * b;
             case "\\":
                 if (b == 0) {
-                    ansArea.setText("'Error");
                     throw new ArithmeticException("Division by zero");
                 }
                 return a / b;
@@ -489,7 +499,6 @@ public class CalcPanel extends JPanel implements ActionListener {
     
     private double factorial(double n) {
         if (n < 0) {
-            ansArea.setText("'Error");
             throw new RuntimeException("Factorial of negative number");
         }
         double fact = 1;
